@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Audissey AWP24 Panel Calculator (Draft)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Open+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#f0f0f0;--card:#fff;--bar:#dcdcdc;--ink:#222;--muted:#5d5d5d;--line:#d6d6d6;--navy:#1c4e80;--orange:#f2793b;--btn:#9a5a9c;--btn-ink:#fff;--head:#222;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--card:#262626;--bar:#333;--ink:#eee;--muted:#a9a9a9;--line:#3d3d3d;--navy:#7db4e8;--head:#111;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,"Segoe UI",sans-serif}
+header{background:var(--head);color:#fff;padding:16px;border-bottom:3px solid var(--orange)}
+.brand{max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font:700 28px "Roboto Condensed",Impact,sans-serif;letter-spacing:.2em}
+.draft{font-size:13px;color:#fff;background:#444;padding:3px 10px;border-radius:99px}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
+h1{font:400 clamp(26px,5vw,36px)/1.15 "Roboto Condensed",sans-serif;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:840px){.grid{grid-template-columns:1.2fr .8fr;align-items:start}.side{position:sticky;top:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.card:last-child{margin-bottom:0}
+.card h2{margin:0;padding:10px 16px;background:var(--bar);font:400 22px "Roboto Condensed",sans-serif;color:var(--ink)}
+.in{padding:14px 16px}
+label,.lb{display:block;font-weight:600;margin-bottom:4px;font-size:15px}
+input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.sw:has(input:focus-visible){outline:3px solid var(--orange);outline-offset:2px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+small,.hint{color:var(--muted);font-size:13px;display:block;margin-top:4px}
+.walls{display:grid;gap:8px}
+.wall{display:grid;grid-template-columns:auto 1fr 110px;gap:10px;align-items:center}
+.wall input[type=checkbox]{width:22px;height:22px;accent-color:var(--navy)}
+.sws{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:6px 12px 6px 8px;cursor:pointer;background:var(--bg);min-height:40px}
+.sw:has(input:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);font-weight:600}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.dot{width:20px;height:20px;border-radius:50%;border:1px solid rgba(128,128,128,.6)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-weight:400}
+.chk input{margin-top:4px;width:18px;height:18px;accent-color:var(--navy)}
+.link{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+.scroll{overflow-x:auto}
+.lines{list-style:none;margin:0;padding:0}
+.lines li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.lines b{white-space:nowrap}
+.total{font:700 clamp(28px,6vw,36px)/1.1 "Roboto Condensed",sans-serif;color:var(--navy);margin:10px 0 2px}
+.btn{display:block;text-align:center;text-decoration:none;font:600 16px "Open Sans",sans-serif;padding:13px;border-radius:8px;background:var(--btn);color:var(--btn-ink);min-height:44px;margin-top:12px}
+.btn[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.warn{background:rgba(242,121,59,.14);border-left:4px solid var(--orange);padding:8px 10px;border-radius:6px;font-size:14px;margin-top:10px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">AUDISSEY</div><span class="draft">Draft concept</span></div></header>
+<div class="wrap">
+<h1>Acoustic Wall Panel Calculator</h1>
+<p class="sub">Audissey AWP24: estimate how many panels your room needs, and what they cost.</p>
+<div class="grid">
+<div>
+<div class="card"><h2>Your room</h2><div class="in">
+<div class="r2">
+<div><label for="room">Room type</label><select id="room"></select></div>
+<div><label for="unit">Measure in</label><select id="unit"><option value="ft">Feet</option><option value="m">Metres</option></select></div>
+</div>
+<div class="r2">
+<div><label for="hgt">Ceiling height</label><input id="hgt" type="number" inputmode="decimal" min="0" step="0.1" value="10"></div>
+<div><label for="mode">I know my</label><select id="mode"><option value="walls">Wall lengths</option><option value="area">Floor area only</option></select></div>
+</div>
+<div id="areaBox" hidden><label for="area">Floor area (<span class="au">sq ft</span>)</label><input id="area" type="number" inputmode="decimal" min="0" value="180"><small>We assume a roughly square room. Wall lengths are an estimate.</small></div>
+<div id="wallBox"><span class="lb">Walls to treat</span><div class="walls" id="walls"></div><small>Tick the walls you want panels on, and enter each wall's length.</small></div>
+</div></div>
+<div class="card"><h2>Panels</h2><div class="in">
+<p class="hint" style="margin:0 0 10px;color:var(--ink)">Standard size: 63 x 123 x 7.6 cm (24.9 x 48.5 x 3 in), portrait. Price LKR 21,990 each.</p>
+<span class="lb">Colour (one colour)</span><div class="sws" id="colors"></div>
+<label class="chk"><input type="checkbox" id="print"><span>Custom print on panels<small>Artwork supplied by you. Sample surcharge per panel.</small></span></label>
+<label class="chk"><input type="checkbox" id="custom"><span>I need a custom size<small>Price confirmed by Audissey. The estimate uses standard panels.</small></span></label>
+<div style="margin-top:14px"><label for="cov">Wall coverage (%)</label>
+<input id="cov" type="number" inputmode="numeric" min="1" max="60" step="1">
+<small id="covHint"></small></div>
+</div></div>
+<div class="card"><h2>Delivery and installation</h2><div class="in">
+<select id="inst" aria-label="Installation"></select>
+<small>Delivery is free over LKR 50,000, otherwise LKR 900.</small>
+</div></div>
+</div>
+<div class="side" aria-live="polite">
+<div class="card"><h2>Your estimate</h2><div class="in">
+<div class="scroll"><table><thead><tr><th>Wall</th><th>Length</th><th>Panels</th></tr></thead><tbody id="wrows"></tbody></table></div>
+<p id="tip" class="hint"></p><div id="warn"></div>
+<ul class="lines" id="lines"></ul>
+<div class="total" id="total"></div>
+<a class="btn" id="wa" target="_blank" rel="noopener">Request this quote on WhatsApp</a>
+<p class="note" id="note"></p>
+</div></div>
+</div>
+</div>
+<p class="note" style="margin-top:18px">Draft concept only. The panel price, size, delivery terms and colours come from the Audissey AWP24 product page. Room coverage rules, installation, custom print and surcharges are sample assumptions that can be changed.</p>
+</div>
+<script>
+/* ============ EDIT PRICING AND RULES HERE (LKR) ============ */
+const CONFIG = {
+  business: "Audissey",
+  product: "Acoustic Wall Panel | Audissey AWP24",
+  whatsapp: "94770078191",
+  panelPrice: 21990,
+  panelWidthIn: 24.9, panelHeightIn: 48.5, panelGapIn: 5,
+  printSurchargePerPanel: 3500,        // sample
+  freeDeliveryOver: 50000, deliveryFee: 900,
+  installation: [
+    { label: "I will install them myself (DIY)", perPanel: 0 },
+    { label: "Audissey installs for me", perPanel: 2500 }   // sample
+  ],
+  rooms: [                              // recommended share of treated wall area covered by panels
+    { label: "Home cinema", cov: 20 },
+    { label: "Music room", cov: 20 },
+    { label: "Recording studio", cov: 25 },
+    { label: "Meeting room", cov: 15 },
+    { label: "Auditorium", cov: 15 },
+    { label: "Living room", cov: 10 },
+    { label: "Office", cov: 10 }
+  ],
+  colors: [
+    { label: "Black", hex: "#1a1a1a" }, { label: "Dark blue", hex: "#1f4e80" },
+    { label: "Dark brown", hex: "#5a431f" }, { label: "Medium brown", hex: "#8a6a49" },
+    { label: "Dark grey", hex: "#555a5e" }, { label: "Light grey", hex: "#a9acaf" },
+    { label: "Beige", hex: "#ecd9a8" }
+  ],
+  walls: ["Front wall", "Back wall", "Left wall", "Right wall"]
+};
+/* ============================================================ */
+const $ = id => document.getElementById(id);
+const fmt = n => "LKR " + Math.round(n).toLocaleString("en-LK");
+const SQFT_PANEL = CONFIG.panelWidthIn * CONFIG.panelHeightIn / 144;
+const toFt = v => $("unit").value === "m" ? v * 3.28084 : v;
+const val = id => Math.max(0, parseFloat($(id).value) || 0);
+
+$("room").innerHTML = CONFIG.rooms.map((r, i) => `<option value="${i}">${r.label}</option>`).join("");
+$("colors").innerHTML = CONFIG.colors.map((c, i) => `<label class="sw"><input type="radio" name="color" value="${i}" ${i ? "" : "checked"}><span class="dot" style="background:${c.hex}"></span>${c.label}</label>`).join("");
+$("inst").innerHTML = CONFIG.installation.map((o, i) => `<option value="${i}">${o.label}${o.perPanel ? " (" + fmt(o.perPanel) + " per panel)" : ""}</option>`).join("");
+$("walls").innerHTML = CONFIG.walls.map((w, i) => `<div class="wall"><input type="checkbox" id="wc${i}" ${i < 2 ? "checked" : ""} aria-label="Treat ${w}"><label for="wl${i}" style="margin:0;font-weight:400">${w}</label><input id="wl${i}" type="number" inputmode="decimal" min="0" step="0.1" value="${i < 2 ? 12 : 15}" aria-label="${w} length"></div>`).join("");
+
+function setCov() { $("cov").value = CONFIG.rooms[$("room").value].cov; }
+function calc() {
+  const unit = $("unit").value, areaMode = $("mode").value === "area";
+  document.querySelectorAll(".au").forEach(e => e.textContent = unit === "m" ? "sq m" : "sq ft");
+  $("areaBox").hidden = !areaMode;
+  CONFIG.walls.forEach((w, i) => $("wl" + i).disabled = areaMode);
+  const H = toFt(val("hgt")), cov = val("cov") / 100, rec = CONFIG.rooms[$("room").value].cov;
+  const areaFt = unit === "m" ? val("area") * 10.7639 : val("area");
+  const side = Math.sqrt(areaFt);
+  const walls = [];
+  CONFIG.walls.forEach((w, i) => {
+    if (!$("wc" + i).checked) return;
+    const L = areaMode ? side : toFt(val("wl" + i));
+    if (L <= 0 || H <= 0) return;
+    const n = Math.ceil(L * H * cov / SQFT_PANEL - 1e-9);
+    const fit = Math.floor((L * 12 + CONFIG.panelGapIn) / (CONFIG.panelWidthIn + CONFIG.panelGapIn));
+    walls.push({ name: w, L, n, fit });
+  });
+  const panels = walls.reduce((s, w) => s + w.n, 0);
+  const dispL = L => (unit === "m" ? (L / 3.28084).toFixed(1) + " m" : L.toFixed(1) + " ft");
+  $("covHint").innerHTML = `Recommended for ${CONFIG.rooms[$("room").value].label.toLowerCase()}: ${rec}%. <button class="link" id="reset" type="button">Reset to recommended</button>`;
+  $("reset").onclick = () => { setCov(); calc(); };
+  $("wrows").innerHTML = walls.length ? walls.map(w => `<tr><td>${w.name}</td><td>${dispL(w.L)}</td><td>${w.n}</td></tr>`).join("") + `<tr><td><b>Room total</b></td><td></td><td><b>${panels}</b></td></tr>` : `<tr><td colspan="3">Tick a wall and enter its length.</td></tr>`;
+  $("tip").textContent = !walls.length ? "" : H <= 10.5 ? "Mounting: top edge of panels 6 to 7 ft above the floor, with 4 to 6 in between panels." : "Tall ceiling: stagger panel heights. Keep 4 to 6 in between panels.";
+  const over = walls.filter(w => w.n > w.fit);
+  $("warn").innerHTML = over.length ? `<div class="warn">${over.map(w => w.name).join(", ")} may need a second row or staggered layout (about ${over[0].fit} panels fit in one row). Audissey will confirm the layout.</div>` : "";
+
+  const colour = CONFIG.colors[document.querySelector("input[name=color]:checked").value].label;
+  const inst = CONFIG.installation[$("inst").value];
+  const lines = [];
+  if (panels) {
+    lines.push([`${panels} x ${CONFIG.product.split(" | ")[1]} (${colour})`, panels * CONFIG.panelPrice]);
+    if ($("print").checked) lines.push([`Custom print, ${panels} panels`, panels * CONFIG.printSurchargePerPanel]);
+    if (inst.perPanel) lines.push([`Installation, ${panels} panels`, panels * inst.perPanel]);
+  }
+  const sub = lines.reduce((s, l) => s + l[1], 0);
+  const del = !panels ? 0 : sub > CONFIG.freeDeliveryOver ? 0 : CONFIG.deliveryFee;
+  const total = sub + del;
+  $("lines").innerHTML = lines.map(l => `<li><span>${l[0]}</span><b>${fmt(l[1])}</b></li>`).join("") + (panels ? `<li><span>Delivery</span><b>${del ? fmt(del) : "Free"}</b></li>` : "");
+  $("total").textContent = panels ? fmt(total) : "";
+  $("note").textContent = "Estimate only. Panels are made to order. Audissey confirms the final layout, price and lead time. Panels treat echo inside a room and are not for soundproofing." + ($("custom").checked ? " Custom size requested: price to be confirmed." : "");
+
+  const msg = `Hello Audissey, I would like a quote for the ${CONFIG.product}.\n` +
+    `Room: ${CONFIG.rooms[$("room").value].label}, ceiling ${(H).toFixed(1)} ft, coverage ${Math.round(cov * 100)}%\n` +
+    walls.map(w => `- ${w.name} (${dispL(w.L)}): ${w.n} panels`).join("\n") +
+    `\nTotal panels: ${panels}, colour: ${colour}` + ($("print").checked ? ", custom print" : "") + ($("custom").checked ? ", custom size needed" : "") +
+    `\nInstallation: ${inst.label}\nEstimated total: ${fmt(total)}`;
+  const wa = $("wa");
+  wa.href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
+  wa.setAttribute("aria-disabled", panels ? "false" : "true");
+}
+$("room").addEventListener("change", setCov);
+document.querySelectorAll("input,select").forEach(e => e.addEventListener("input", calc));
+$("room").addEventListener("change", calc);
+setCov(); calc();
+</script>
+</body>
+</html>
